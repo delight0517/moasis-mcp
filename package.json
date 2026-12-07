@@ -1,0 +1,30 @@
+{
+  "name": "moasis-mcp",
+  "version": "1.0.0",
+  "description": "Moasis release-tracking library & 3F.Browser-backed store publishing MCP server",
+  "type": "module",
+  "main": "./server.mjs",
+  "bin": {
+    "moasis-mcp": "./server.mjs"
+  },
+  "scripts": {
+    "start": "node ./server.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "moasis",
+    "microsoft-store",
+    "partner-center",
+    "release-automation",
+    "3f-browser"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  }
+}
