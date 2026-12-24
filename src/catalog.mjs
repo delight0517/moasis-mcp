@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const FIELDS = ['name', 'kind', 'status', 'visibility', 'summary', 'platforms', 'tech', 'reusable', 'repos', 'links', 'monetization', 'nextAction', 'priority', 'notes', 'verified'];
+export const FIELDS = ['name', 'kind', 'status', 'visibility', 'summary', 'platforms', 'tech', 'reusable', 'repos', 'links', 'monetization', 'nextAction', 'priority', 'notes', 'verified', 'blockers'];
 
 export function catalogPath() {
   return process.env.MOASIS_CATALOG_PATH?.trim()
@@ -46,6 +46,11 @@ export function upsertApp(id, patch) {
     catalog.apps.push(app);
   }
   for (const field of FIELDS) if (patch[field] !== undefined) app[field] = patch[field];
+  // Results are a history (one row per day) so strategy can be compared over time.
+  if (patch.metric) {
+    const row = { date: new Date().toISOString().slice(0, 10), ...patch.metric };
+    app.metrics = [...(app.metrics || []).filter((m) => m.date !== row.date), row].sort((a, b) => a.date.localeCompare(b.date));
+  }
   app.updatedAt = new Date().toISOString();
   saveCatalog(catalog);
   return app;
@@ -68,6 +73,12 @@ export function overview(releases = []) {
     priority: apps.filter((a) => a.priority).sort((a, b) => a.priority - b.priority)
       .map(({ id, name, priority, nextAction }) => ({ id, name, priority, nextAction })),
     missingNextAction: apps.filter((a) => !a.nextAction).map((a) => a.id),
+    blocked: apps.flatMap((a) => (a.blockers || []).map((b) => ({
+      id: a.id, what: b.what, since: b.since,
+      days: b.since ? Math.max(0, Math.floor((Date.now() - Date.parse(b.since)) / 86400000)) : null,
+      nextAction: b.nextAction
+    }))).sort((x, y) => (y.days ?? 0) - (x.days ?? 0)),
+    latestMetrics: apps.filter((a) => a.metrics?.length).map((a) => ({ id: a.id, ...a.metrics.at(-1) })),
     releasesNotInCatalog: [...new Set(releases.map((r) => r.appId))].filter((id) => !apps.some((a) => a.id === id))
   };
 }

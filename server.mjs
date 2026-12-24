@@ -394,7 +394,20 @@ server.tool(
     nextAction: z.string().optional(),
     priority: z.number().int().min(1).max(99).optional(),
     notes: z.string().optional(),
-    verified: z.string().optional().describe('Date and source of the last check')
+    verified: z.string().optional().describe('Date and source of the last check'),
+    blockers: z.array(z.object({
+      what: z.string(),
+      since: z.string().describe('YYYY-MM-DD'),
+      nextAction: z.string().describe('What unblocks it, and who does it')
+    })).optional().describe('Replaces the list of current blockers. Pass [] once unblocked.'),
+    metric: z.object({
+      date: z.string().optional(),
+      exposure: z.number().optional(),
+      inquiries: z.number().optional(),
+      payments: z.number().optional(),
+      revenueKrw: z.number().optional(),
+      note: z.string().optional().describe('What changed and what to try next')
+    }).optional().describe('Measured results only, never estimates')
   },
   async ({ appId, ...patch }) => {
     try {

@@ -13,7 +13,7 @@
 - **Shared App Catalog (`~/.moasis/app_catalog.json`, or `MOASIS_CATALOG_PATH`)**
   - `moasis_catalog_list` / `moasis_catalog_get` — Every app, tool and open-source project with status, repos, reusable tech and next action.
   - `moasis_catalog_upsert` — Update only the fields that were verified. The previous file is kept as `.bak`.
-  - `moasis_catalog_overview` — Shared tech, priority order and gaps. Secom Career Desk reads the same file.
+  - `moasis_catalog_overview` — Shared tech, priority order, blockers with their age, latest results and gaps. Secom Career Desk reads the same file.
 - **3F.Browser Store Automation (Windows)**
   - `moasis_browser_status` — Inspect live tabs and Named Pipe bridge status.
   - `moasis_browser_open_store` — Open Partner Center / MS Store / GitHub Releases on the user's main screen (`activate=true`, `agentOwned=false` by default).

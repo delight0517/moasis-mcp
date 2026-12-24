@@ -18,6 +18,14 @@ test('upsert keeps untouched fields and new apps default to private', () => {
   assert.deepEqual(overview([{ appId: 'other' }]).releasesNotInCatalog, ['other']);
 });
 
+test('blockers carry an age and metrics keep one row per day', () => {
+  upsertApp('demo', { blockers: [{ what: 'review', since: '2026-01-01', nextAction: 'resubmit' }], metric: { date: '2026-01-02', payments: 0 } });
+  upsertApp('demo', { metric: { date: '2026-01-02', payments: 1 } });
+  const result = overview();
+  assert.ok(result.blocked[0].days > 0);
+  assert.equal(result.latestMetrics[0].payments, 1);
+});
+
 test('a broken catalog is never overwritten', () => {
   fs.writeFileSync(process.env.MOASIS_CATALOG_PATH, '{oops');
   assert.throws(() => upsertApp('x', { name: 'X' }));
