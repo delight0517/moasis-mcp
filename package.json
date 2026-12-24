@@ -9,7 +9,8 @@
   },
   "scripts": {
     "start": "node ./server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "promo": "node ./scripts/promo.mjs"
   },
   "keywords": [
     "mcp",

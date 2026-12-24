@@ -26,6 +26,7 @@ if (-not $InPlace) {
   Copy-Item -LiteralPath (Join-Path $sourceDir 'server.mjs') -Destination (Join-Path $targetDir 'server.mjs') -Force
   Copy-Item -LiteralPath (Join-Path $sourceDir 'src\threef-bridge.mjs') -Destination (Join-Path $targetDir 'src\threef-bridge.mjs') -Force
   Copy-Item -LiteralPath (Join-Path $sourceDir 'src\catalog.mjs') -Destination (Join-Path $targetDir 'src\catalog.mjs') -Force
+  Copy-Item -LiteralPath (Join-Path $sourceDir 'src\work.mjs') -Destination (Join-Path $targetDir 'src\work.mjs') -Force
   foreach ($extra in @('README.md', 'LICENSE', 'uninstall.ps1')) {
     $srcExtra = Join-Path $sourceDir $extra
     if (Test-Path -LiteralPath $srcExtra) {

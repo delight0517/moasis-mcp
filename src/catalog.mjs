@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const FIELDS = ['name', 'kind', 'status', 'visibility', 'summary', 'platforms', 'tech', 'reusable', 'repos', 'links', 'monetization', 'nextAction', 'priority', 'notes', 'verified', 'blockers'];
+export const FIELDS = ['name', 'kind', 'status', 'visibility', 'summary', 'platforms', 'tech', 'reusable', 'repos', 'links', 'monetization', 'nextAction', 'priority', 'notes', 'verified', 'blockers', 'promo'];
 
 export function catalogPath() {
   return process.env.MOASIS_CATALOG_PATH?.trim()
