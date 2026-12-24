@@ -8,6 +8,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { request3F } from './src/threef-bridge.mjs';
+import { listApps, loadCatalog, upsertApp, overview, catalogPath } from './src/catalog.mjs';
 
 const DEFAULT_LIBRARY_PATH = path.join(
   process.env.USERPROFILE || process.env.HOME || os.homedir(),
@@ -125,7 +126,7 @@ function checkAuthenticodeStatus(filePath) {
 
 const server = new McpServer({
   name: 'moasis',
-  version: '1.0.0'
+  version: '1.1.0'
 });
 
 server.tool(
@@ -337,6 +338,82 @@ server.tool(
       return jsonResult({ ok: true, artifact: record });
     } catch (err) {
       return errorResult('Moasis artifact error', err);
+    }
+  }
+);
+
+server.tool(
+  'moasis_catalog_list',
+  'List the user\'s apps, tools and open-source projects from the shared catalog (compact). Read this before asking where an app or repo is.',
+  {
+    query: z.string().optional().describe('Free-text filter (name, tech, repo ...)'),
+    status: z.string().optional(),
+    visibility: z.enum(['public', 'private', 'hidden']).optional()
+  },
+  async (filter) => {
+    try {
+      const apps = listApps(filter).map((a) => ({ id: a.id, name: a.name, kind: a.kind, status: a.status, visibility: a.visibility, priority: a.priority, nextAction: a.nextAction }));
+      return jsonResult({ catalogPath: catalogPath(), count: apps.length, apps });
+    } catch (err) {
+      return errorResult('Moasis catalog error', err);
+    }
+  }
+);
+
+server.tool(
+  'moasis_catalog_get',
+  'Read one app from the shared catalog, with its tracked releases.',
+  { appId: z.string().min(1) },
+  async ({ appId }) => {
+    try {
+      const app = loadCatalog().apps.find((a) => a.id === appId);
+      if (!app) return errorResult('Moasis catalog error', new Error(`App '${appId}' not found.`));
+      return jsonResult({ app, releases: Object.values(loadLibrary().releases).filter((r) => r.appId === appId) });
+    } catch (err) {
+      return errorResult('Moasis catalog error', err);
+    }
+  }
+);
+
+server.tool(
+  'moasis_catalog_upsert',
+  'Create or update one app in the shared catalog after verifying a fact. Only the given fields change. Secrets and personal data do not belong here.',
+  {
+    appId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+    name: z.string().optional(),
+    kind: z.string().optional().describe('app, game, tool, plugin, library, site'),
+    status: z.string().optional(),
+    visibility: z.enum(['public', 'private', 'hidden']).optional().describe('hidden = never publish or mention publicly'),
+    summary: z.string().optional(),
+    platforms: z.array(z.string()).optional(),
+    tech: z.array(z.string()).optional(),
+    reusable: z.array(z.string()).optional().describe('Reusable building blocks this project offers'),
+    repos: z.array(z.string()).optional(),
+    links: z.array(z.string()).optional(),
+    monetization: z.string().optional(),
+    nextAction: z.string().optional(),
+    priority: z.number().int().min(1).max(99).optional(),
+    notes: z.string().optional(),
+    verified: z.string().optional().describe('Date and source of the last check')
+  },
+  async ({ appId, ...patch }) => {
+    try {
+      return jsonResult({ ok: true, app: upsertApp(appId, patch) });
+    } catch (err) {
+      return errorResult('Moasis catalog error', err);
+    }
+  }
+);
+
+server.tool(
+  'moasis_catalog_overview',
+  'Summary across all apps: status counts, reusable tech shared between projects, priority order, gaps.',
+  {},
+  async () => {
+    try {
+      return jsonResult(overview(Object.values(loadLibrary().releases)));
+    } catch (err) {
+      return errorResult('Moasis catalog error', err);
     }
   }
 );
