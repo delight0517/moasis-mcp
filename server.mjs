@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { request3F } from './src/threef-bridge.mjs';
 import { listApps, loadCatalog, upsertApp, overview, catalogPath } from './src/catalog.mjs';
 import { addWork, KINDS as WORK_KINDS } from './src/work.mjs';
+import { serviceStatus } from './src/status.mjs';
 
 const DEFAULT_LIBRARY_PATH = path.join(
   process.env.USERPROFILE || process.env.HOME || os.homedir(),
@@ -623,6 +624,19 @@ server.tool(
       return jsonResult(addWork(input));
     } catch (err) {
       return errorResult('Moasis work inbox error', err);
+    }
+  }
+);
+
+server.tool(
+  'moasis_service_status',
+  'Check GitHub and Cloudflare public status pages when a build, check or deploy misbehaves. Read only, no login. "unknown" means the page could not be read, not that the service is healthy.',
+  {},
+  async () => {
+    try {
+      return jsonResult(await serviceStatus());
+    } catch (err) {
+      return errorResult('Moasis status error', err);
     }
   }
 );
