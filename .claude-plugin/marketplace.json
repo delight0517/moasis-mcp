@@ -1,0 +1,7 @@
+{
+  "name": "moasis",
+  "owner": { "name": "delight0517" },
+  "plugins": [
+    { "name": "moasis", "source": "./plugins/moasis", "description": "Moasis MCP: app release tracking, app catalog, and 3F.Browser store tools (Windows)" }
+  ]
+}

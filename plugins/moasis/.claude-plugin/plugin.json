@@ -1,0 +1,8 @@
+{
+  "name": "moasis",
+  "version": "1.1.0",
+  "description": "Moasis MCP: app release tracking, app catalog, and 3F.Browser store tools (Windows)",
+  "mcpServers": {
+    "moasis": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/launch.mjs"] }
+  }
+}
