@@ -29,6 +29,17 @@
 
 ## Install
 
+### Claude Code plugin
+
+```
+/plugin marketplace add delight0517/moasis-mcp
+/plugin install moasis@moasis
+```
+
+Needs Node.js 18+ and git on the machine. Store browser tools work on Windows with 3F.Browser only.
+
+---
+
 ### Windows (PowerShell)
 
 ```powershell
